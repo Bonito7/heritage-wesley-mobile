@@ -19,7 +19,10 @@ class PrivacyPolicyScreen extends StatelessWidget {
           ),
         ),
         leading: IconButton(
-          icon: const Icon(Icons.arrow_back_ios_new_rounded, color: Colors.white),
+          icon: const Icon(
+            Icons.arrow_back_ios_new_rounded,
+            color: Colors.white,
+          ),
           onPressed: () => Navigator.of(context).pop(),
         ),
         elevation: 0,
@@ -68,7 +71,7 @@ class PrivacyPolicyScreen extends StatelessWidget {
                       const SizedBox(width: 12),
                       const Expanded(
                         child: Text(
-                          'La Famille Wesley',
+                          'Famille Wesley',
                           style: TextStyle(
                             color: Colors.white,
                             fontSize: 18,
@@ -81,10 +84,7 @@ class PrivacyPolicyScreen extends StatelessWidget {
                   const SizedBox(height: 12),
                   const Text(
                     'Dernière mise à jour : Juillet 2025',
-                    style: TextStyle(
-                      color: Colors.white70,
-                      fontSize: 12,
-                    ),
+                    style: TextStyle(color: Colors.white70, fontSize: 12),
                   ),
                 ],
               ),
@@ -97,7 +97,7 @@ class PrivacyPolicyScreen extends StatelessWidget {
               icon: Icons.info_outline_rounded,
               title: '1. Introduction',
               content:
-                  'Bienvenue dans l\'application "La Famille Wesley". Nous respectons votre vie privée et nous nous engageons à protéger vos données personnelles. '
+                  'Bienvenue dans l\'application "Famille Wesley". Nous respectons votre vie privée et nous nous engageons à protéger vos données personnelles. '
                   'Cette politique de confidentialité vous informe sur la façon dont nous traitons vos données lorsque vous utilisez notre application mobile.',
             ),
 
@@ -105,7 +105,7 @@ class PrivacyPolicyScreen extends StatelessWidget {
               icon: Icons.person_outline_rounded,
               title: '2. Responsable du traitement',
               content:
-                  'L\'application "La Famille Wesley" est gérée dans le cadre d\'un projet familial à but non commercial, dédié à la diffusion de biographies, sermons et cantiques de tradition méthodiste wesleyenne.',
+                  'L\'application "Famille Wesley" est gérée dans le cadre d\'un projet familial à but non commercial, dédié à la diffusion de biographies, sermons et cantiques de tradition méthodiste wesleyenne.',
             ),
 
             _buildSection(
@@ -183,7 +183,7 @@ class PrivacyPolicyScreen extends StatelessWidget {
                 ),
               ),
               child: const Text(
-                '© 2025 La Famille Wesley — Application dédiée à la tradition méthodiste wesleyenne.',
+                '© 2025 Famille Wesley — Application dédiée à la tradition méthodiste wesleyenne.',
                 textAlign: TextAlign.center,
                 style: TextStyle(
                   fontSize: 12,
@@ -218,11 +218,7 @@ class PrivacyPolicyScreen extends StatelessWidget {
                   color: const Color(0xFFb45309).withValues(alpha: 0.1),
                   borderRadius: BorderRadius.circular(8),
                 ),
-                child: Icon(
-                  icon,
-                  color: const Color(0xFFb45309),
-                  size: 20,
-                ),
+                child: Icon(icon, color: const Color(0xFFb45309), size: 20),
               ),
               const SizedBox(width: 12),
               Expanded(

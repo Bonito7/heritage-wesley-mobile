@@ -1,4 +1,4 @@
-# Description Google Play — La Famille Wesley (heritage_wesley)
+# Description Google Play — Famille Wesley (famille_wesley)
 
 Fiche : fr-FR — Description complète
 

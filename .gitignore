@@ -43,3 +43,15 @@ app.*.map.json
 /android/app/debug
 /android/app/profile
 /android/app/release
+
+# Signature de publication Google Play — NE JAMAIS VERSIONNER
+# (android/app/build.gradle.kts lit key.properties à la racine)
+key.properties
+*.jks
+*.keystore
+*.pepk
+*.p12
+*.pem
+
+# Fiche de sauvegarde du keystore (contient le mot de passe)
+android/KEYSTORE_A_RESAUVER.md
