@@ -1,20 +1,18 @@
 import 'package:flutter/material.dart';
-import 'l10n/app_strings.dart';
 
 class PrivacyPolicyScreen extends StatelessWidget {
   const PrivacyPolicyScreen({super.key});
 
   @override
   Widget build(BuildContext context) {
-    final strings = AppText.of(context);
     return Scaffold(
       backgroundColor: const Color(0xFFFDF8F5),
       appBar: AppBar(
         backgroundColor: const Color(0xFFb45309),
         foregroundColor: Colors.white,
-        title: Text(
-          strings.t('privacy_title'),
-          style: const TextStyle(
+        title: const Text(
+          'Politique de confidentialité',
+          style: TextStyle(
             fontSize: 18,
             fontWeight: FontWeight.bold,
             color: Colors.white,
@@ -68,10 +66,10 @@ class PrivacyPolicyScreen extends StatelessWidget {
                         ),
                       ),
                       const SizedBox(width: 12),
-                      Expanded(
+                      const Expanded(
                         child: Text(
-                          strings.t('app_name'),
-                          style: const TextStyle(
+                          'La Famille Wesley',
+                          style: TextStyle(
                             color: Colors.white,
                             fontSize: 18,
                             fontWeight: FontWeight.bold,
@@ -81,9 +79,9 @@ class PrivacyPolicyScreen extends StatelessWidget {
                     ],
                   ),
                   const SizedBox(height: 12),
-                  Text(
-                    strings.t('privacy_updated'),
-                    style: const TextStyle(
+                  const Text(
+                    'Dernière mise à jour : Juillet 2025',
+                    style: TextStyle(
                       color: Colors.white70,
                       fontSize: 12,
                     ),
@@ -97,48 +95,78 @@ class PrivacyPolicyScreen extends StatelessWidget {
             // Introduction
             _buildSection(
               icon: Icons.info_outline_rounded,
-              title: strings.t('privacy_s1_title'),
-              content: strings.t('privacy_s1_body'),
+              title: '1. Introduction',
+              content:
+                  'Bienvenue dans l\'application "La Famille Wesley". Nous respectons votre vie privée et nous nous engageons à protéger vos données personnelles. '
+                  'Cette politique de confidentialité vous informe sur la façon dont nous traitons vos données lorsque vous utilisez notre application mobile.',
             ),
+
             _buildSection(
               icon: Icons.person_outline_rounded,
-              title: strings.t('privacy_s2_title'),
-              content: strings.t('privacy_s2_body'),
+              title: '2. Responsable du traitement',
+              content:
+                  'L\'application "La Famille Wesley" est gérée dans le cadre d\'un projet familial à but non commercial, dédié à la diffusion de biographies, sermons et cantiques de tradition méthodiste wesleyenne.',
             ),
+
             _buildSection(
               icon: Icons.data_usage_rounded,
-              title: strings.t('privacy_s3_title'),
-              content: strings.t('privacy_s3_body'),
+              title: '3. Données collectées',
+              content:
+                  'Notre application ne collecte aucune donnée personnelle directement. '
+                  'L\'application fonctionne principalement comme un navigateur web intégré (WebView) qui charge le site heritage-wesley.netlify.app.\n\n'
+                  'Les seules données techniques pouvant être générées sont :\n'
+                  '• Les journaux de diagnostic en cas d\'erreur réseau (non transmis)\n'
+                  '• L\'état de la connectivité réseau (vérification locale uniquement)',
             ),
+
             _buildSection(
               icon: Icons.wifi_rounded,
-              title: strings.t('privacy_s4_title'),
-              content: strings.t('privacy_s4_body'),
+              title: '4. Connectivité réseau',
+              content:
+                  'L\'application vérifie l\'état de votre connexion Internet uniquement pour vous informer lorsque vous êtes hors ligne et pour recharger automatiquement le contenu lorsque la connexion est rétablie. '
+                  'Ces vérifications sont effectuées localement sur votre appareil et aucune donnée de connexion n\'est transmise à des serveurs externes.',
             ),
+
             _buildSection(
               icon: Icons.web_rounded,
-              title: strings.t('privacy_s5_title'),
-              content: strings.t('privacy_s5_body'),
+              title: '5. Contenu web et cookies',
+              content:
+                  'Le contenu affiché dans l\'application provient du site web externe heritage-wesley.netlify.app. '
+                  'Ce site peut utiliser des cookies ou des technologies de stockage local (LocalStorage) pour améliorer l\'expérience de navigation. '
+                  'Nous vous invitons à consulter la politique de confidentialité de Netlify pour plus d\'informations sur leur gestion des données.',
             ),
+
             _buildSection(
               icon: Icons.security_rounded,
-              title: strings.t('privacy_s6_title'),
-              content: strings.t('privacy_s6_body'),
+              title: '6. Sécurité des données',
+              content:
+                  'Nous prenons au sérieux la sécurité de vos informations. L\'application utilise des connexions HTTPS pour charger le contenu web. '
+                  'Aucune donnée personnelle n\'est stockée sur nos serveurs, car nous n\'en possédons pas dans le cadre de cette application.',
             ),
+
             _buildSection(
               icon: Icons.child_care_rounded,
-              title: strings.t('privacy_s7_title'),
-              content: strings.t('privacy_s7_body'),
+              title: '7. Protection des mineurs',
+              content:
+                  'Notre application est destinée à un public général souhaitant s\'informer sur la tradition méthodiste et wesleyenne. '
+                  'Nous ne collectons sciemment aucune donnée provenant d\'enfants de moins de 13 ans.',
             ),
+
             _buildSection(
               icon: Icons.update_rounded,
-              title: strings.t('privacy_s8_title'),
-              content: strings.t('privacy_s8_body'),
+              title: '8. Modifications de cette politique',
+              content:
+                  'Nous nous réservons le droit de modifier cette politique de confidentialité à tout moment. '
+                  'En cas de modification substantielle, la date de "dernière mise à jour" en haut de ce document sera actualisée. '
+                  'Nous vous encourageons à consulter régulièrement cette politique.',
             ),
+
             _buildSection(
               icon: Icons.mail_outline_rounded,
-              title: strings.t('privacy_s9_title'),
-              content: strings.t('privacy_s9_body'),
+              title: '9. Nous contacter',
+              content:
+                  'Si vous avez des questions concernant cette politique de confidentialité ou le traitement de vos données, '
+                  'vous pouvez nous contacter via le site web : heritage-wesley.netlify.app',
             ),
 
             const SizedBox(height: 16),
@@ -154,8 +182,8 @@ class PrivacyPolicyScreen extends StatelessWidget {
                   color: const Color(0xFFb45309).withValues(alpha: 0.2),
                 ),
               ),
-              child: Text(
-                strings.t('privacy_footer'),
+              child: const Text(
+                '© 2025 La Famille Wesley — Application dédiée à la tradition méthodiste wesleyenne.',
                 textAlign: TextAlign.center,
                 style: TextStyle(
                   fontSize: 12,
