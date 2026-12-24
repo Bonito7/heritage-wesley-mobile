@@ -4,7 +4,6 @@ import 'package:flutter/services.dart';
 import 'package:flutter_inappwebview/flutter_inappwebview.dart';
 import 'package:connectivity_plus/connectivity_plus.dart';
 import 'package:url_launcher/url_launcher.dart';
-import 'l10n/app_strings.dart';
 import 'privacy_policy_screen.dart';
 
 void main() {
@@ -25,51 +24,13 @@ void main() {
   runApp(const WesleyApp());
 }
 
-class WesleyApp extends StatefulWidget {
+class WesleyApp extends StatelessWidget {
   const WesleyApp({super.key});
 
   @override
-  State<WesleyApp> createState() => _WesleyAppState();
-}
-
-class _WesleyAppState extends State<WesleyApp> with WidgetsBindingObserver {
-  late String _code;
-
-  @override
-  void initState() {
-    super.initState();
-    WidgetsBinding.instance.addObserver(this);
-    _code = AppStrings.resolve(WidgetsBinding.instance.platformDispatcher.locale);
-  }
-
-  @override
-  void dispose() {
-    WidgetsBinding.instance.removeObserver(this);
-    super.dispose();
-  }
-
-  @override
-  void didChangeLocales(List<Locale>? locales) {
-    final locale = (locales != null && locales.isNotEmpty)
-        ? locales.first
-        : WidgetsBinding.instance.platformDispatcher.locale;
-    final next = AppStrings.resolve(locale);
-    if (next != _code) setState(() => _code = next);
-  }
-
-  @override
   Widget build(BuildContext context) {
-    return AppText(
-      code: _code,
-      child: MaterialApp(
-      title: AppStrings.text(_code, 'app_name'),
-      locale: Locale(_code),
-      builder: (context, child) {
-        return Directionality(
-          textDirection: AppStrings.direction(_code),
-          child: child ?? const SizedBox.shrink(),
-        );
-      },
+    return MaterialApp(
+      title: 'La Famille Wesley',
       debugShowCheckedModeBanner: false,
       theme: ThemeData(
         useMaterial3: true,
@@ -80,7 +41,6 @@ class _WesleyAppState extends State<WesleyApp> with WidgetsBindingObserver {
         ),
       ),
       home: const WebViewScreen(),
-      ),
     );
   }
 }
@@ -165,22 +125,23 @@ class _WebViewScreenState extends State<WebViewScreen> {
     final bool? confirm = await showDialog<bool>(
       context: context,
       builder: (BuildContext context) {
-        final dialog = AppText.of(context);
         return AlertDialog(
-          title: Text(
-            dialog.t('logout_title'),
-            style: const TextStyle(fontWeight: FontWeight.bold),
+          title: const Text(
+            'Déconnexion',
+            style: TextStyle(fontWeight: FontWeight.bold),
           ),
-          content: Text(dialog.t('logout_body')),
+          content: const Text(
+            'Êtes-vous sûr de vouloir vous déconnecter de l\'application ?',
+          ),
           actions: [
             TextButton(
               onPressed: () => Navigator.of(context).pop(false),
-              child: Text(dialog.t('cancel')),
+              child: const Text('Annuler'),
             ),
             TextButton(
               onPressed: () => Navigator.of(context).pop(true),
               style: TextButton.styleFrom(foregroundColor: Colors.redAccent),
-              child: Text(dialog.t('logout_confirm')),
+              child: const Text('Se déconnecter'),
             ),
           ],
         );
@@ -195,16 +156,7 @@ class _WebViewScreenState extends State<WebViewScreen> {
 
         // 2. Effacer le stockage local et le stockage de session via JS
         await _webViewController?.evaluateJavascript(
-          source: """
-            (function() {
-              try {
-                var lang = window.localStorage.getItem('heritageWesley_lang');
-                window.localStorage.clear();
-                window.sessionStorage.clear();
-                if (lang) window.localStorage.setItem('heritageWesley_lang', lang);
-              } catch (e) {}
-            })();
-          """,
+          source: "window.localStorage.clear(); window.sessionStorage.clear();",
         );
 
         // 3. Effacer le cache de la WebView
@@ -217,22 +169,20 @@ class _WebViewScreenState extends State<WebViewScreen> {
 
         // 5. Afficher une confirmation à l'utilisateur
         if (context.mounted) {
-          final strings = AppText.of(context);
           ScaffoldMessenger.of(context).showSnackBar(
-            SnackBar(
-              content: Text(strings.t('logout_ok')),
+            const SnackBar(
+              content: Text('Déconnexion réussie'),
               behavior: SnackBarBehavior.floating,
-              backgroundColor: const Color(0xFFb45309),
+              backgroundColor: Color(0xFFb45309),
             ),
           );
         }
       } catch (e) {
         debugPrint("Erreur lors de la déconnexion : $e");
         if (context.mounted) {
-          final strings = AppText.of(context);
           ScaffoldMessenger.of(context).showSnackBar(
-            SnackBar(
-              content: Text(strings.t('logout_error')),
+            const SnackBar(
+              content: Text('Erreur lors de la déconnexion'),
               behavior: SnackBarBehavior.floating,
               backgroundColor: Colors.redAccent,
             ),
@@ -244,7 +194,6 @@ class _WebViewScreenState extends State<WebViewScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final strings = AppText.of(context);
     return PopScope(
       canPop: false,
       onPopInvokedWithResult: (bool didPop, dynamic result) async {
@@ -264,9 +213,9 @@ class _WebViewScreenState extends State<WebViewScreen> {
         appBar: AppBar(
           backgroundColor: const Color(0xFFb45309),
           foregroundColor: Colors.white,
-          title: Text(
-            strings.t('app_name'),
-            style: const TextStyle(
+          title: const Text(
+            'La Famille Wesley',
+            style: TextStyle(
               fontSize: 16,
               fontWeight: FontWeight.bold,
               color: Colors.white,
@@ -287,31 +236,31 @@ class _WebViewScreenState extends State<WebViewScreen> {
                 }
               },
               itemBuilder: (context) => [
-                PopupMenuItem(
+                const PopupMenuItem(
                   value: 'privacy',
                   child: Row(
                     children: [
-                      const Icon(
+                      Icon(
                         Icons.privacy_tip_rounded,
                         color: Color(0xFFb45309),
                         size: 20,
                       ),
-                      const SizedBox(width: 10),
-                      Text(strings.t('menu_privacy')),
+                      SizedBox(width: 10),
+                      Text('Règles de confidentialité'),
                     ],
                   ),
                 ),
-                PopupMenuItem(
+                const PopupMenuItem(
                   value: 'logout',
                   child: Row(
                     children: [
-                      const Icon(
+                      Icon(
                         Icons.logout_rounded,
                         color: Colors.redAccent,
                         size: 20,
                       ),
-                      const SizedBox(width: 10),
-                      Text(strings.t('menu_logout')),
+                      SizedBox(width: 10),
+                      Text('Déconnexion'),
                     ],
                   ),
                 ),
@@ -529,9 +478,9 @@ class _WebViewScreenState extends State<WebViewScreen> {
                           ),
                         ),
                         const SizedBox(height: 24),
-                        Text(
-                          strings.t('app_name'),
-                          style: const TextStyle(
+                        const Text(
+                          "La Famille Wesley",
+                          style: TextStyle(
                             fontSize: 24,
                             fontWeight: FontWeight.bold,
                             color: Colors.white,
@@ -539,9 +488,9 @@ class _WebViewScreenState extends State<WebViewScreen> {
                           ),
                         ),
                         const SizedBox(height: 8),
-                        Text(
-                          strings.t('splash_tag'),
-                          style: const TextStyle(fontSize: 14, color: Colors.white70),
+                        const Text(
+                          "Bibliothèque méthodiste",
+                          style: TextStyle(fontSize: 14, color: Colors.white70),
                         ),
                         const SizedBox(height: 48),
                         // Barre de progression ou spinner linéaire
@@ -584,19 +533,19 @@ class _WebViewScreenState extends State<WebViewScreen> {
                           ),
                         ),
                         const SizedBox(height: 32),
-                        Text(
-                          strings.t('offline_title'),
-                          style: const TextStyle(
+                        const Text(
+                          "Connexion perdue",
+                          style: TextStyle(
                             fontSize: 22,
                             fontWeight: FontWeight.bold,
                             color: Color(0xFF1F2937),
                           ),
                         ),
                         const SizedBox(height: 12),
-                        Text(
-                          strings.t('offline_body'),
+                        const Text(
+                          "Veuillez vérifier votre connexion Internet pour consulter les dernières biographies, sermons et cantiques.",
                           textAlign: TextAlign.center,
-                          style: const TextStyle(
+                          style: TextStyle(
                             fontSize: 14,
                             color: Color(0xFF4B5563),
                             height: 1.5,
@@ -609,9 +558,9 @@ class _WebViewScreenState extends State<WebViewScreen> {
                             Icons.refresh_rounded,
                             color: Colors.white,
                           ),
-                          label: Text(
-                            strings.t('retry'),
-                            style: const TextStyle(
+                          label: const Text(
+                            "Réessayer",
+                            style: TextStyle(
                               fontSize: 16,
                               fontWeight: FontWeight.w600,
                               color: Colors.white,
