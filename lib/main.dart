@@ -7,6 +7,7 @@ import 'package:connectivity_plus/connectivity_plus.dart';
 import 'package:url_launcher/url_launcher.dart';
 import 'app_i18n.dart';
 import 'privacy_policy_screen.dart';
+import 'youtube_links.dart';
 
 void main() {
   WidgetsFlutterBinding.ensureInitialized();
@@ -100,6 +101,11 @@ class _WebViewScreenState extends State<WebViewScreen> {
   // Synchronisation périodique légère de la langue avec l'application web.
   Timer? _languageSyncTimer;
 
+  /// Dernière URL YouTube ouverte hors WebView, pour ignorer les doublons
+  /// (window.open + onCreateWindow + shouldOverrideUrlLoading sur un même tap).
+  String? _lastYoutubeLaunchUrl;
+  DateTime? _lastYoutubeLaunchAt;
+
   /// Clés `localStorage` utilisées par l'application web pour mémoriser la
   /// langue. `heritageWesley_lang` est la clé demandée ; `wesleyLang` est la
   /// clé réellement utilisée par le site heritage-wesley.netlify.app.
@@ -183,6 +189,80 @@ class _WebViewScreenState extends State<WebViewScreen> {
     } catch (e) {}
   }
   return null;
+})();
+""";
+
+  /// Intercepte `window.open` pour les URL YouTube : le site des cantiques
+  /// ouvre `https://www.youtube.com/results?...` avec `_blank`. On envoie
+  /// l'URL à Flutter et on n'ouvre pas de popup dans la WebView.
+  /// Les autres `window.open` conservent le comportement d'origine.
+  static const String _youtubeWindowOpenJs = """
+(function () {
+  if (window.__wesleyYoutubeOpenBridge) { return; }
+  window.__wesleyYoutubeOpenBridge = true;
+  var origOpen = window.open;
+  function isYoutubeHost(host) {
+    host = String(host || '').toLowerCase();
+    if (!host) { return false; }
+    if (host.charAt(host.length - 1) === '.') {
+      host = host.slice(0, -1);
+    }
+    var domains = ['youtube.com', 'youtu.be', 'youtube-nocookie.com'];
+    for (var i = 0; i < domains.length; i++) {
+      var d = domains[i];
+      if (host === d || host.slice(-(d.length + 1)) === '.' + d) {
+        return true;
+      }
+    }
+    return false;
+  }
+  function parseHttpUrl(url) {
+    try {
+      var parsed = new URL(String(url), window.location.href);
+      if (parsed.protocol !== 'http:' && parsed.protocol !== 'https:') {
+        return null;
+      }
+      return parsed;
+    } catch (e) {
+      return null;
+    }
+  }
+  function isYoutubeUrl(url) {
+    var parsed = parseHttpUrl(url);
+    return !!(parsed && isYoutubeHost(parsed.hostname));
+  }
+  function openExternally(url) {
+    try {
+      if (window.flutter_inappwebview &&
+          window.flutter_inappwebview.callHandler) {
+        window.flutter_inappwebview.callHandler(
+          'openYoutubeExternal',
+          String(url)
+        );
+        return true;
+      }
+    } catch (e) {}
+    return false;
+  }
+  window.open = function (url, target, features) {
+    var parsed = url ? parseHttpUrl(url) : null;
+    if (parsed && isYoutubeHost(parsed.hostname) &&
+        openExternally(parsed.href)) {
+      return null;
+    }
+    return origOpen ? origOpen.call(window, url, target, features) : null;
+  };
+  document.addEventListener('click', function (ev) {
+    try {
+      var t = ev.target;
+      while (t && t.tagName !== 'A') { t = t.parentElement; }
+      if (!t || !t.href || !isYoutubeUrl(t.href)) { return; }
+      if (openExternally(t.href)) {
+        ev.preventDefault();
+        ev.stopPropagation();
+      }
+    } catch (e) {}
+  }, true);
 })();
 """;
 
@@ -376,6 +456,50 @@ class _WebViewScreenState extends State<WebViewScreen> {
 
   bool _isWebUrl(String url) =>
       url.startsWith('http://') || url.startsWith('https://');
+
+  /// Ouvre une URL YouTube hors de la WebView (application YouTube si elle
+  /// est installée, sinon le navigateur). Un même tap ne doit lancer qu'une
+  /// seule ouverture. En cas d'échec, on journalise : la page courante reste
+  /// affichée, sans planter.
+  ///
+  /// Comme pour les autres liens externes, on n'utilise PAS `canLaunchUrl`
+  /// comme pré-test (voir le commentaire de `shouldOverrideUrlLoading`).
+  Future<void> _openYoutubeExternally(String urlString) async {
+    if (!isYoutubeUrl(urlString)) return;
+
+    final DateTime now = DateTime.now();
+    if (_lastYoutubeLaunchUrl == urlString &&
+        _lastYoutubeLaunchAt != null &&
+        now.difference(_lastYoutubeLaunchAt!) < const Duration(seconds: 2)) {
+      return;
+    }
+    _lastYoutubeLaunchUrl = urlString;
+    _lastYoutubeLaunchAt = now;
+
+    try {
+      final bool launched = await launchUrl(
+        Uri.parse(urlString),
+        mode: LaunchMode.externalApplication,
+      );
+      if (!launched) {
+        debugPrint("Aucune application n'a pu ouvrir YouTube ($urlString)");
+      }
+    } catch (e) {
+      debugPrint("Impossible d'ouvrir YouTube ($urlString) : $e");
+    }
+  }
+
+  /// Réinjecte le pont `window.open` après un chargement ou une navigation
+  /// interne, au cas où le document aurait été recréé.
+  Future<void> _injectYoutubeWindowOpenBridge(
+    InAppWebViewController controller,
+  ) async {
+    try {
+      await controller.evaluateJavascript(source: _youtubeWindowOpenJs);
+    } catch (e) {
+      debugPrint("Injection du pont YouTube impossible : $e");
+    }
+  }
 
   // Gérer la déconnexion de l'utilisateur
   Future<void> _handleLogout(BuildContext context) async {
@@ -587,6 +711,11 @@ class _WebViewScreenState extends State<WebViewScreen> {
                         injectionTime:
                             UserScriptInjectionTime.AT_DOCUMENT_START,
                       ),
+                      UserScript(
+                        source: _youtubeWindowOpenJs,
+                        injectionTime:
+                            UserScriptInjectionTime.AT_DOCUMENT_START,
+                      ),
                     ]),
                     initialSettings: InAppWebViewSettings(
                       javaScriptEnabled: true,
@@ -630,6 +759,17 @@ class _WebViewScreenState extends State<WebViewScreen> {
                           return null;
                         },
                       );
+                      controller.addJavaScriptHandler(
+                        handlerName: 'openYoutubeExternal',
+                        callback: (arguments) async {
+                          if (arguments.isNotEmpty) {
+                            await _openYoutubeExternally(
+                              arguments.first.toString(),
+                            );
+                          }
+                          return null;
+                        },
+                      );
                       if (_isOffline) {
                         _applyCacheMode(preferCache: true);
                       }
@@ -643,8 +783,20 @@ class _WebViewScreenState extends State<WebViewScreen> {
                       final String urlString = uri.toString();
                       final String scheme = uri.scheme.toLowerCase();
 
-                      // Autoriser la navigation standard pour http et https
+                      // Autoriser la navigation standard pour http et https,
+                      // sauf les liens YouTube de la fenêtre principale :
+                      // ils s'ouvrent hors WebView. Les iframes (lecteurs
+                      // intégrés) restent dans la page.
                       if (scheme == 'http' || scheme == 'https') {
+                        final bool isMainFrame =
+                            navigationAction.isForMainFrame;
+                        if (shouldOpenYoutubeExternally(
+                          uri: uri,
+                          isForMainFrame: isMainFrame,
+                        )) {
+                          await _openYoutubeExternally(urlString);
+                          return NavigationActionPolicy.CANCEL;
+                        }
                         return NavigationActionPolicy.ALLOW;
                       }
 
@@ -678,7 +830,15 @@ class _WebViewScreenState extends State<WebViewScreen> {
                     onCreateWindow: (controller, createWindowAction) async {
                       final url = createWindowAction.request.url;
                       if (url != null) {
-                        // Rediriger la fenêtre popup vers la WebView principale
+                        // Les popups YouTube (window.open / target=_blank)
+                        // s'ouvrent hors WebView ; on ne charge pas l'URL
+                        // dans la page courante.
+                        if (isYoutubeUri(url)) {
+                          await _openYoutubeExternally(url.toString());
+                          return true;
+                        }
+                        // Rediriger les autres fenêtres popup vers la WebView
+                        // principale (paiements, etc.).
                         await controller.loadUrl(
                           urlRequest: URLRequest(url: url),
                         );
@@ -715,10 +875,13 @@ class _WebViewScreenState extends State<WebViewScreen> {
                         });
                       }
                       await _syncLanguageFromWeb();
+                      await _injectYoutubeWindowOpenBridge(controller);
                     },
                     onUpdateVisitedHistory: (controller, url, isReload) {
-                      // Navigation interne (SPA) : resynchroniser la langue.
+                      // Navigation interne (SPA) : resynchroniser la langue
+                      // et le pont d'ouverture YouTube.
                       _syncLanguageFromWeb();
+                      _injectYoutubeWindowOpenBridge(controller);
                     },
                     onReceivedError: (controller, request, error) {
                       final isMainFrame = request.isForMainFrame ?? true;
